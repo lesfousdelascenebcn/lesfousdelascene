@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Bandeau from '../../components/Bandeau.astro';
+import { u } from '../../lib';
+
+const editions = (await getCollection('editions')).sort((a, b) => b.data.annee - a.data.annee);
+---
+<Base titre="Éditions antérieures">
+  <Bandeau titre="Les éditions antérieures" surtitre={`Depuis ${editions.at(-1)?.data.annee ?? ''} à l'Institut français`} forme={2} couleur="magenta" />
+  <div class="conteneur bloc">
+    <ul class="cartes">
+      {editions.map((e) => (
+        <li class="carte">
+          <a href={u(`/editions-anterieures/${e.data.annee}/`)}>
+            <img src={u(e.data.affiches[0] ?? e.data.photos[0]?.image)} alt="" loading="lazy" />
+            <span class="carte__annee">{e.data.annee}</span>
+            <span class="carte__info">{e.data.photos.length} photos</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

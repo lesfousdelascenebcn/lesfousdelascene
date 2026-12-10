@@ -1,0 +1,44 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { u } from '../lib';
+import Galerie from './Galerie.astro';
+interface Props { edition: CollectionEntry<'editions'>; }
+const { edition } = Astro.props;
+const { Content } = await render(edition);
+const d = edition.data;
+const auj = new Date(); auj.setUTCHours(0, 0, 0, 0);
+const jour = (x?: Date | null) => x?.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) ?? '';
+---
+<div class="conteneur edition">
+  {d.affiches.length > 0 && (
+    <div class="affiches">
+      {d.affiches.map((a, i) => (
+        <a href={u(a)} target="_blank" rel="noopener" class:list={['affiche', { 'affiche--bis': i % 2 === 1 }]}>
+          <img src={u(a)} alt={`Affiche — ${d.titre}${d.affiches.length > 1 ? ` (${i + 1})` : ''}`} loading="lazy" />
+        </a>
+      ))}
+    </div>
+  )}
+  <div class="edition__texte">
+    {d.dates.length > 0 && (
+      <ul class="affichette__dates dates">
+        {d.dates.map((x) => (
+          <li>
+            {x.libelle && <span class="affichette__libelle">{x.libelle}</span>}
+            <span class="affichette__jour">{jour(x.date)}</span>
+            {x.lieu && <span class="dates__lieu">{x.lieu}</span>}
+            {(x.reservation && x.date && x.date >= auj || x.programme_pdf) && (
+              <span class="dates__liens">
+                {x.reservation && x.date && x.date >= auj && <a class="bouton" href={x.reservation}>Je réserve ma place</a>}
+                {x.programme_pdf && <a class="bouton bouton--clair" href={u(x.programme_pdf)}>Programme (PDF)</a>}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+    <h2 class="edition__sous-titre">Au programme</h2>
+    <div class="prose programme"><Content /></div>
+  </div>
+</div>
+<Galerie photos={d.photos} titre={d.titre} />

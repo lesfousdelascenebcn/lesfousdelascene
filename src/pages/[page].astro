@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Bandeau from '../components/Bandeau.astro';
+import { site } from '../lib';
+
+// Pages simples : qui-sommes-nous, agenda, contact, mentions-legales
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.filter((p) => p.id !== 'agenda').map((page, i) => ({ params: { page: page.id }, props: { page, forme: ((i % 4) + 1) as 1 | 2 | 3 | 4 } }));
+}
+const { page, forme } = Astro.props;
+const { Content } = await render(page);
+---
+<Base titre={page.data.titre}>
+  <Bandeau titre={page.data.titre} forme={forme} couleur={forme % 2 ? 'jaune' : 'magenta'}>
+    {page.data.intro && <p class="chapeau">{page.data.intro}</p>}
+  </Bandeau>
+  <div class="conteneur bloc etroit">
+    <div class="prose"><Content /></div>
+    {page.id === 'contact' && (
+      site.email
+        ? <p><a class="bouton" href={`mailto:${site.email}`}>Écrire à {site.email}</a></p>
+        : <p class="a-completer">Adresse e-mail de contact à renseigner dans « Réglages du site ».</p>
+    )}
+  </div>
+</Base>

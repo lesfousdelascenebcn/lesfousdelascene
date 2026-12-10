@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/oswald';
+import '@fontsource-variable/work-sans';
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import { site, u } from '../lib';
+
+interface Props { titre?: string; description?: string; }
+const { titre, description } = Astro.props;
+const fullTitle = titre ? `${titre} · ${site.titre}` : `${site.titre} · ${site.slogan}`;
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+const menu = [
+  { href: '/', label: 'Accueil' },
+  { href: '/edition/', label: 'Édition en cours' },
+  { href: '/editions-anterieures/', label: 'Éditions antérieures' },
+  { href: '/agenda/', label: 'Agenda culturel' },
+  { href: '/qui-sommes-nous/', label: 'Qui sommes-nous ?' },
+  { href: '/contact/', label: 'Nous contacter' },
+];
+const actif = (href: string) => (href === '/' ? path === '/' : (path.endsWith('/') ? path : path + '/').startsWith(href));
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description ?? site.intro} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:image" content={new URL(u(site.banniere), Astro.site).href} />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <div class="conteneur entete__inner">
+        <Logo />
+        <nav aria-label="Menu principal">
+          <ul>{menu.map((m) => <li><a href={u(m.href)} aria-current={actif(m.href) ? 'page' : undefined}>{m.label}</a></li>)}</ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu">
+      <slot />
+    </main>
+    <footer class="pied">
+      <div class="conteneur pied__inner">
+        <div><Logo /><p class="pied__slogan">{site.slogan}{site.ville && ` · ${site.ville}`}</p></div>
+        <p class="pied__liens">
+          {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+          {site.instagram && <a href={site.instagram}>Instagram</a>}
+          {site.facebook && <a href={site.facebook}>Facebook</a>}
+          <a href={u('/mentions-legales/')}>Mentions légales</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

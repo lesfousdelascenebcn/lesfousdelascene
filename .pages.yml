@@ -1,0 +1,176 @@
+# Configuration de Pages CMS (https://pagescms.org) : c'est ce que voit Emmanuelle.
+media:
+  input: public/uploads
+  output: /uploads
+  categories: [image, document]
+
+content:
+  - name: editions
+    label: Éditions du festival
+    type: collection
+    path: src/content/editions
+    format: yaml-frontmatter
+    filename: "{fields.annee}.md"
+    view:
+      fields: [titre, annee, en_cours]
+      primary: titre
+      sort: [annee]
+    fields:
+      - name: titre
+        label: Titre
+        type: string
+        required: true
+        description: "Par exemple : Édition 2027"
+      - name: annee
+        label: Année
+        type: number
+        required: true
+      - name: en_cours
+        label: Édition en cours
+        type: boolean
+        description: "Cochez pour l'édition à venir (une seule à la fois) : elle s'affiche dans « Édition en cours » et sur l'accueil."
+      - name: dates
+        label: Dates et réservations
+        type: object
+        list: true
+        fields:
+          - name: libelle
+            label: Libellé
+            type: string
+            description: "Par exemple : Première partie"
+          - name: date
+            label: Date
+            type: date
+          - name: lieu
+            label: Lieu
+            type: string
+          - name: reservation
+            label: Lien de réservation (Billetweb…)
+            type: string
+          - name: programme_pdf
+            label: Programme (PDF)
+            type: file
+      - name: affiches
+        label: Affiches
+        type: image
+        options:
+          multiple: true
+      - name: body
+        label: Programme et présentation
+        type: rich-text
+      - name: photos
+        label: Photos
+        type: object
+        list: true
+        fields:
+          - name: image
+            label: Photo
+            type: image
+          - name: legende
+            label: Légende ou crédit
+            type: string
+            description: "Par exemple : Photo © François Vila"
+
+  - name: agenda
+    label: Agenda culturel
+    type: collection
+    path: src/content/agenda
+    format: yaml-frontmatter
+    filename: "{year}-{primary}.md"
+    view:
+      fields: [titre, troupe, lieu]
+      primary: titre
+    fields:
+      - name: titre
+        label: Spectacle
+        type: string
+        required: true
+      - name: auteur
+        label: Auteur (facultatif)
+        type: string
+      - name: troupe
+        label: Troupe ou compagnie
+        type: string
+      - name: dates
+        label: Représentations
+        type: object
+        list: true
+        description: "Une ligne par représentation. Les dates passées disparaissent toutes seules du site."
+        fields:
+          - name: quand
+            label: Date et heure
+            type: date
+            options:
+              time: true
+              format: "yyyy-MM-dd'T'HH:mm"
+      - name: lieu
+        label: Lieu
+        type: string
+      - name: adresse
+        label: Adresse
+        type: string
+      - name: billetterie
+        label: Lien de billetterie
+        type: string
+      - name: lien
+        label: Site ou page de la troupe
+        type: string
+      - name: image
+        label: Image (facultatif)
+        type: image
+
+  - name: pages
+    label: Pages
+    type: collection
+    path: src/content/pages
+    format: yaml-frontmatter
+    fields:
+      - name: titre
+        label: Titre
+        type: string
+        required: true
+      - name: intro
+        label: Chapeau (facultatif)
+        type: text
+      - name: body
+        label: Texte
+        type: rich-text
+
+  - name: reglages
+    label: Réglages du site
+    type: file
+    path: src/data/site.yml
+    fields:
+      - name: titre
+        label: Nom du site
+        type: string
+      - name: slogan
+        label: Slogan
+        type: string
+      - name: surtitre_accueil
+        label: Petite ligne au-dessus du logo (accueil)
+        type: string
+      - name: ville
+        label: Ville (pied de page)
+        type: string
+      - name: banniere
+        label: Image de la page d'accueil
+        type: image
+      - name: intro
+        label: Texte d'accueil
+        type: text
+      - name: citation
+        label: Citation
+        type: text
+      - name: citation_auteur
+        label: Auteur de la citation
+        type: string
+      - name: email
+        label: E-mail de contact
+        type: string
+      - name: instagram
+        label: Lien Instagram
+        type: string
+      - name: facebook
+        label: Lien Facebook
+        type: string

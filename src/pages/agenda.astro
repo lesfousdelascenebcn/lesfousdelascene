@@ -1,0 +1,61 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Bandeau from '../components/Bandeau.astro';
+import { u } from '../lib';
+
+const page = await getEntry('pages', 'agenda');
+const { Content } = page ? await render(page) : { Content: null };
+
+// Heure de Barcelone : on compare des chaînes « AAAA-MM-JJTHH:MM » à la date du jour
+const maintenant = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(0, 16).replace(' ', 'T');
+const ilYa6Mois = new Date(Date.now() - 183 * 864e5).toISOString().slice(0, 10);
+
+const spectacles = (await getCollection('agenda')).map((s) => {
+  const dates = [...s.data.dates.map((d) => d.quand)].sort();
+  return { ...s.data, id: s.id, dates, aVenir: dates.filter((d) => d >= maintenant), derniere: dates.at(-1) ?? '' };
+});
+const aVenir = spectacles.filter((s) => s.aVenir.length).sort((a, b) => a.aVenir[0].localeCompare(b.aVenir[0]));
+const recents = spectacles.filter((s) => !s.aVenir.length && s.derniere >= ilYa6Mois).sort((a, b) => b.derniere.localeCompare(a.derniere));
+
+const fmt = (q: string) => {
+  const [d, h] = q.split('T');
+  const jour = new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return h && h !== '00:00' ? `${jour} · ${h.replace(':00', 'h').replace(':', 'h')}` : jour;
+};
+---
+<Base titre={page?.data.titre ?? 'Agenda culturel'}>
+  <Bandeau titre={page?.data.titre ?? 'Agenda culturel'} forme={3} couleur="jaune">
+    {page?.data.intro && <p class="chapeau">{page.data.intro}</p>}
+  </Bandeau>
+  <div class="conteneur bloc agenda">
+    {aVenir.length === 0 && <p class="agenda__vide">Pas de spectacle annoncé pour le moment. Revenez bientôt !</p>}
+    {[{ liste: aVenir, titre: null }, { liste: recents, titre: 'Ces derniers mois' }].map(({ liste, titre }) => liste.length > 0 && (
+      <section class:list={['agenda__groupe', { 'agenda__groupe--passe': titre }]}>
+        {titre && <h2>{titre}</h2>}
+        <ul class="fiches">
+          {liste.map((s) => (
+            <li class="fiche">
+              {s.image && <img class="fiche__image" src={u(s.image)} alt="" loading="lazy" />}
+              <div class="fiche__corps">
+                <h3 class="fiche__titre">{s.titre}</h3>
+                {(s.auteur || s.troupe) && <p class="fiche__qui">{s.auteur}{s.auteur && s.troupe && ' · '}{s.troupe && `par ${s.troupe}`}</p>}
+                <ul class="fiche__dates">
+                  {(titre ? s.dates : s.aVenir).map((q) => <li>{fmt(q)}</li>)}
+                </ul>
+                {s.lieu && <p class="fiche__lieu"><strong>{s.lieu}</strong>{s.adresse && ` · ${s.adresse}`}</p>}
+                {!titre && (s.billetterie || s.lien) && (
+                  <p class="fiche__liens">
+                    {s.billetterie && <a class="bouton" href={s.billetterie}>Billetterie</a>}
+                    {s.lien && <a class="lien-fleche" href={s.lien}>En savoir plus</a>}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    {Content && <div class="prose agenda__note"><Content /></div>}
+  </div>
+</Base>

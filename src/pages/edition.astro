@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Bandeau from '../components/Bandeau.astro';
+import Edition from '../components/Edition.astro';
+
+const editions = (await getCollection('editions')).sort((a, b) => b.data.annee - a.data.annee);
+const courante = editions.find((e) => e.data.en_cours) ?? editions[0];
+---
+<Base titre={courante.data.titre}>
+  <Bandeau titre={courante.data.titre} surtitre="Le festival" forme={1} />
+  <Edition edition={courante} />
+</Base>

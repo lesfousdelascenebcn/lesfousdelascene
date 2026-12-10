@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Bandeau from '../../components/Bandeau.astro';
+import Edition from '../../components/Edition.astro';
+import { u } from '../../lib';
+
+export async function getStaticPaths() {
+  const editions = (await getCollection('editions')).sort((a, b) => a.data.annee - b.data.annee);
+  return editions.map((edition, i) => ({
+    params: { annee: String(edition.data.annee) },
+    props: { edition, prec: editions[i - 1]?.data.annee, suiv: editions[i + 1]?.data.annee },
+  }));
+}
+const { edition, prec, suiv } = Astro.props;
+---
+<Base titre={edition.data.titre}>
+  <Bandeau titre={edition.data.titre} forme={2} couleur="magenta">
+    <p slot="avant" class="fil"><a href={u('/editions-anterieures/')}>Toutes les éditions</a></p>
+  </Bandeau>
+  <Edition edition={edition} />
+  <nav class="conteneur suite" aria-label="Autres éditions">
+    {prec ? <a class="lien-fleche lien-fleche--retour" href={u(`/editions-anterieures/${prec}/`)}>Édition {prec}</a> : <span />}
+    {suiv && <a class="lien-fleche" href={u(`/editions-anterieures/${suiv}/`)}>Édition {suiv}</a>}
+  </nav>
+</Base>

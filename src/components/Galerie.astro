@@ -1,0 +1,26 @@
+---
+import { u } from '../lib';
+interface Props { photos: { image: string; legende?: string | null }[]; titre: string; }
+const { photos, titre } = Astro.props;
+const credits = [...new Set(photos.map((p) => p.legende).filter(Boolean))];
+---
+{photos.length > 0 && (
+  <section class="noir galerie" aria-labelledby="titre-galerie">
+    <div class="conteneur">
+      <div class="noir__entete">
+        <h2 id="titre-galerie">Sur scène</h2>
+        <p class="galerie__compte">{photos.length} photos</p>
+      </div>
+      <ul>
+        {photos.map((p, i) => (
+          <li>
+            <a href={u(p.image)} target="_blank" rel="noopener">
+              <img src={u(p.image)} alt={`${titre} — photo ${i + 1}${p.legende ? ` (${p.legende})` : ''}`} loading="lazy" decoding="async" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      {credits.length > 0 && <p class="credit">{credits.join(' · ')}</p>}
+    </div>
+  </section>
+)}

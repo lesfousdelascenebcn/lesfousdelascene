@@ -1,0 +1,20 @@
+{
+  "name": "les-fous-de-la-scene",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "medias": "node scripts/importer-medias.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/oswald": "^5.3.1",
+    "@fontsource-variable/work-sans": "^5.3.1",
+    "astro": "^7.5.0",
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.0"
+  }
+}

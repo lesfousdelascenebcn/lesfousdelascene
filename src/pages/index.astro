@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Trait from '../components/Trait.astro';
+import { site, u } from '../lib';
+
+const editions = (await getCollection('editions')).sort((a, b) => b.data.annee - a.data.annee);
+const courante = editions.find((e) => e.data.en_cours) ?? editions[0];
+const auj = new Date(); auj.setUTCHours(0, 0, 0, 0);
+const dates = courante?.data.dates ?? [];
+const aVenir = dates.some((x) => x.date && x.date >= auj);
+const jour = (d?: Date | null) => d?.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) ?? '';
+const photos = editions.flatMap((e) => e.data.photos.map((p) => ({ ...p, annee: e.data.annee }))).slice(0, 6);
+---
+<Base>
+  <section class="une">
+    <Trait forme={1} couleur="jaune" class="une__t1" />
+    <Trait forme={2} couleur="magenta" class="une__t2" />
+    <div class="conteneur une__grille">
+      <div class="une__texte">
+        {site.surtitre_accueil && <p class="surtitre">{site.surtitre_accueil}</p>}
+        <h1 class="visuellement-cache">{site.titre}</h1>
+        <div class="une__logo" aria-hidden="true">
+          <span class="logo__les">Les</span><span class="logo__fous">Fous</span><span class="logo__scene">de la scène</span>
+        </div>
+        {courante && (
+          <div class="affichette">
+            <p class="affichette__edition">{courante.data.titre}</p>
+            <ul class="affichette__dates">
+              {dates.map((x) => (
+                <li>
+                  <span class="affichette__jour">{jour(x.date)}</span>
+                  {x.libelle && <span class="affichette__libelle">{x.libelle}</span>}
+                  {aVenir && x.reservation && <a class="bouton" href={x.reservation}>Je réserve</a>}
+                </li>
+              ))}
+            </ul>
+            <a class="lien-fleche" href={u('/edition/')}>Programme et photos de l'édition</a>
+          </div>
+        )}
+      </div>
+      {courante?.data.affiches[0] && (
+        <a class="une__affiche" href={u('/edition/')}>
+          <img src={u(courante.data.affiches[0])} alt={`Affiche — ${courante.data.titre}`} width="560" height="792" />
+        </a>
+      )}
+    </div>
+  </section>
+
+  <section class="conteneur manifeste">
+    <p class="manifeste__texte">{site.intro}</p>
+    {site.citation && (
+      <blockquote class="citation">
+        <Trait forme={3} couleur="jaune" class="citation__trait" />
+        <p>{site.citation}</p>
+        <cite>{site.citation_auteur}</cite>
+      </blockquote>
+    )}
+  </section>
+
+  {photos.length > 0 && (
+    <section class="noir">
+      <div class="conteneur">
+        <div class="noir__entete">
+          <h2>Sur scène</h2>
+          <a class="lien-fleche" href={u('/editions-anterieures/')}>Toutes les éditions</a>
+        </div>
+        <ul class="mosaique">
+          {photos.map((p) => (
+            <li><a href={u(`/editions-anterieures/${p.annee}/`)}><img src={u(p.image)} alt={`Édition ${p.annee}`} loading="lazy" /><span>{p.annee}</span></a></li>
+          ))}
+        </ul>
+        {photos.some((p) => p.legende) && <p class="credit">{[...new Set(photos.map((p) => p.legende).filter(Boolean))].join(' · ')}</p>}
+      </div>
+    </section>
+  )}
+</Base>

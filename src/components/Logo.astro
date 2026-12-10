@@ -1,0 +1,10 @@
+---
+import { u } from '../lib';
+interface Props { grand?: boolean; }
+const { grand = false } = Astro.props;
+---
+<a class:list={['logo', { 'logo--grand': grand }]} href={u('/')} aria-label="Les Fous de la scène — accueil">
+  <span class="logo__les">Les</span>
+  <span class="logo__fous">Fous</span>
+  <span class="logo__scene">de la scène</span>
+</a>
